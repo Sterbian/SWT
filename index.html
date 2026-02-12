@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>Пещера Скалатракса · Галерея миниатюр</title>
+  <!-- Шрифты и иконки -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Roboto+Condensed:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- CryptoJS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="armorium-shield">
+    <!-- ШАПКА -->
+    <header class="chapter-header">
+      <div class="title-aquila">
+        <i class="fas fa-skull" aria-hidden="true"></i>
+        <h1>Пещера <span>Скалатракса</span></h1>
+        <i class="fas fa-skull" aria-hidden="true"></i>
+      </div>
+      <div class="contact-tactical">
+        <a href="https://t.me/dead_world_minis" target="_blank" class="contact-item telegram">
+          <i class="fab fa-telegram-plane"></i>
+          <span>TG: @DEAD_WORLD_MINIS</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- СЛОГАН -->
+    <div class="war-cry">
+      <span class="gear-left"><i class="fas fa-cog"></i></span>
+      <p>Омниссия видит каждый пиксель</p>
+      <span class="gear-right"><i class="fas fa-cog"></i></span>
+    </div>
+
+    <!-- ПОДСКАЗКИ -->
+    <div id="secretHint" class="subtle-hint hidden">
+      <i class="fas fa-key"></i> ...
+    </div>
+    <div id="resetHint" class="subtle-hint hidden">
+      <i class="fas fa-trash-alt"></i> ...
+    </div>
+    <div id="importSuccessHint" class="subtle-hint hidden">
+      <i class="fas fa-check-circle"></i> ...
+    </div>
+    <div id="importErrorHint" class="subtle-hint hidden">
+      <i class="fas fa-exclamation-circle"></i> ...
+    </div>
+
+    <!-- КНОПКА ПОДДЕРЖКИ -->
+    <div class="support-button-container">
+      <button id="openDonationModalBtn" class="support-btn">
+        <i class="fas fa-heart"></i> Поддержать проект
+      </button>
+    </div>
+
+    <!-- ДОНАТНАЯ ПАНЕЛЬ -->
+    <div class="donation-panel">
+      <div class="donation-stats">
+        <div class="donation-item">
+          <span class="donation-label"><i class="fas fa-utensils"></i> На шаурму админу</span>
+          <div class="progress-bar-container">
+            <div id="shawarmaProgress" class="progress-bar" style="width: 64%;"></div>
+          </div>
+          <span id="shawarmaAmount" class="donation-amount">640 ₽ / 1000 ₽</span>
+        </div>
+        <div class="donation-item">
+          <span class="donation-label"><i class="fas fa-plane"></i> На билет в Узбекистан</span>
+          <div class="progress-bar-container">
+            <div id="uzbekistanProgress" class="progress-bar" style="width: 23%;"></div>
+          </div>
+          <span id="uzbekistanAmount" class="donation-amount">11 500 ₽ / 50 000 ₽</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- КНОПКА ВХОДА (СКРЫТА) -->
+    <div id="adminLoginPanel" class="admin-login-panel hidden">
+      <button id="openAdminLoginBtn" class="admin-login-btn">
+        <i class="fas fa-shield-haltered"></i> Администратум
+      </button>
+    </div>
+
+    <!-- ПАНЕЛЬ АДМИНА -->
+    <div id="adminPanel" class="admin-panel hidden">
+      <div class="admin-header">
+        <h3><i class="fas fa-cog"></i> Панель управления</h3>
+        <button id="closeAdminBtn" class="close-admin-btn"><i class="fas fa-times"></i></button>
+      </div>
+      
+      <div class="admin-controls">
+        <button id="openAddModalFromAdminBtn" class="add-mini-btn">
+          <i class="fas fa-plus-circle"></i> Добавить
+        </button>
+        <button id="toggleDeleteModeBtn" class="delete-mode-btn">
+          <i class="fas fa-trash-alt"></i> Режим удаления
+        </button>
+      </div>
+      
+      <div id="deleteModeIndicator" class="delete-indicator hidden">
+        <i class="fas fa-exclamation-triangle"></i> Режим удаления активен
+      </div>
+
+      <!-- УПРАВЛЕНИЕ ДОНАТАМИ -->
+      <div class="donation-admin-section">
+        <h4><i class="fas fa-coins"></i> Управление донейшенами</h4>
+        <div class="donation-admin-controls">
+          <div class="donation-admin-item">
+            <label>Шаурма (текущая: <span id="currentShawarma">640</span> ₽)</label>
+            <div class="donation-buttons">
+              <button id="shawarmaMinus100" class="donation-admin-btn minus">-100</button>
+              <button id="shawarmaMinus10" class="donation-admin-btn minus">-10</button>
+              <button id="shawarmaPlus10" class="donation-admin-btn plus">+10</button>
+              <button id="shawarmaPlus100" class="donation-admin-btn plus">+100</button>
+            </div>
+          </div>
+          <div class="donation-admin-item">
+            <label>Узбекистан (текущая: <span id="currentUzbekistan">11500</span> ₽)</label>
+            <div class="donation-buttons">
+              <button id="uzbekistanMinus500" class="donation-admin-btn minus">-500</button>
+              <button id="uzbekistanMinus50" class="donation-admin-btn minus">-50</button>
+              <button id="uzbekistanPlus50" class="donation-admin-btn plus">+50</button>
+              <button id="uzbekistanPlus500" class="donation-admin-btn plus">+500</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ИМПОРТ/ЭКСПОРТ -->
+      <div class="import-export-section">
+        <h4><i class="fas fa-database"></i> Управление данными</h4>
+        <div class="import-export-controls">
+          <button id="exportBtn" class="export-btn">
+            <i class="fas fa-download"></i> Экспорт JSON
+          </button>
+          <button id="importBtn" class="import-btn">
+            <i class="fas fa-upload"></i> Импорт JSON
+          </button>
+          <input type="file" id="importFile" accept=".json,application/json" style="display: none;">
+        </div>
+      </div>
+    </div>
+
+    <!-- ГАЛЕРЕЯ -->
+    <section class="relic-gallery">
+      <h2 class="section-title"><i class="fas fa-tint"></i> Свежепокрашенные <i class="fas fa-tint"></i></h2>
+      <div id="miniatureGrid" class="miniature-grid"></div>
+    </section>
+
+    <!-- КОНТАКТЫ -->
+    <section class="contact-nexus">
+      <div class="mechanicus-seal">
+        <i class="fas fa-shield-alt"></i>
+        <span>Контакты для покраски</span>
+        <i class="fas fa-shield-alt"></i>
+      </div>
+      <div class="contact-duo">
+        <a href="tel:+78005553535" class="nexus-item">
+          <i class="fas fa-phone-alt"></i> +7 800 555-35-35
+        </a>
+        <a href="https://t.me/Rograx" target="_blank" class="nexus-item">
+          <i class="fab fa-telegram"></i> @Rograx
+        </a>
+      </div>
+      <p class="servitor-note">* Сосал?</p>
+    </section>
+
+    <!-- ПОДВАЛ -->
+    <footer class="adeptus-footer">
+      <p>Учусь красить миниатюры из вахи и не только, результаты выкладываю сюда. Ебанутый стиль, нытье, говнарство.</p>
+      <p class="small-print">Warhammer 40,000 и все связанные наименования являются интеллектуальной собственностью Games Workshop. Сайт фанатский, демонстрация работ.</p>
+    </footer>
+  </div>
+
+  <!-- МОДАЛКА ВХОДА -->
+  <div id="adminLoginModal" class="modal">
+    <div class="modal-content login-modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-shield-alt"></i> Вход в Администратум</h2>
+        <span class="close-login-modal">&times;</span>
+      </div>
+      <div class="modal-body">
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label for="adminLogin">Логин</label>
+            <input type="text" id="adminLogin" placeholder="Введите логин" required>
+          </div>
+          <div class="form-group">
+            <label for="adminPassword">Пароль</label>
+            <input type="password" id="adminPassword" placeholder="Введите пароль" required>
+          </div>
+          <button type="submit" class="submit-mini-btn"><i class="fas fa-sign-in-alt"></i> Войти</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ПРОСМОТРА -->
+  <div id="miniatureModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Название миниатюры</h2>
+        <span class="close-modal">&times;</span>
+      </div>
+      <div class="modal-body">
+        <div class="modal-gallery-container">
+          <div id="modalMainImage" class="modal-main-image"></div>
+          <div class="modal-thumbnails" id="modalThumbnails"></div>
+        </div>
+        <div class="modal-description">
+          <p id="modalDescription">Описание миниатюры</p>
+          <div class="modal-tags" id="modalTags"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ДОБАВЛЕНИЯ -->
+  <div id="addMiniModal" class="modal">
+    <div class="modal-content add-modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-paint-brush"></i> Добавить миниатюру</h2>
+        <span class="close-add-modal">&times;</span>
+      </div>
+      <div class="modal-body">
+        <form id="addMiniForm">
+          <div class="form-group">
+            <label for="miniName">Название модели</label>
+            <input type="text" id="miniName" placeholder="Например: Железный воин · Хаос" required>
+          </div>
+          <div class="form-group">
+            <label for="miniDescription">Описание</label>
+            <textarea id="miniDescription" placeholder="Техники, особенности..." rows="2" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="miniTag">Тег</label>
+            <input type="text" id="miniTag" placeholder="Заказной, Конкурс..." required>
+          </div>
+          <div class="form-group">
+            <label>URL изображений (до 4)</label>
+            <div id="imageUrlsContainer">
+              <input type="url" class="image-url" placeholder="https://... (основное)" required>
+              <input type="url" class="image-url" placeholder="https://... (доп. 1)">
+              <input type="url" class="image-url" placeholder="https://... (доп. 2)">
+              <input type="url" class="image-url" placeholder="https://... (доп. 3)">
+            </div>
+            <small class="form-hint">Первое фото - главное</small>
+          </div>
+          <div class="form-group">
+            <label for="miniIconClass">Иконка заглушки</label>
+            <select id="miniIconClass">
+              <option value="fa-chess-knight">Железные воины</option>
+              <option value="fa-dragon">Тиранид</option>
+              <option value="fa-crown">Примарх</option>
+              <option value="fa-robot">Рыцарь</option>
+              <option value="fa-hat-wizard">Эльдар</option>
+              <option value="fa-paw">Гвардия Ворона</option>
+              <option value="fa-skull">Хаос</option>
+            </select>
+          </div>
+          <button type="submit" class="submit-mini-btn"><i class="fas fa-save"></i> Сохранить</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ДОНАТОВ -->
+  <div id="donationModal" class="modal">
+    <div class="modal-content donation-modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-heart"></i> Поддержать проект</h2>
+        <span class="close-donation-modal">&times;</span>
+      </div>
+      <div class="modal-body donation-modal-body">
+        <div class="donation-links">
+          <a href="https://www.donationalerts.com/r/skalatrax" target="_blank" class="donation-link">
+            <i class="fas fa-utensils"></i> На шаурму админу
+          </a>
+          <a href="https://www.donationalerts.com/r/skalatrax_uzbek" target="_blank" class="donation-link">
+            <i class="fas fa-plane"></i> На билет в Узбекистан
+          </a>
+        </div>
+        <p class="donation-thanks">Спасибо за поддержку! Император защищает! ☠️</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
